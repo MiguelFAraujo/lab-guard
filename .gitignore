@@ -1,0 +1,15 @@
+.env
+.env.*
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+*.log
+*.key
+*.pem
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+snapshots/
+.rollback_token
