@@ -13,6 +13,8 @@ import subprocess
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
+
+TZ_BRT = timezone(timedelta(hours=-3))
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -152,7 +154,7 @@ def _write_change_map(conn: sqlite3.Connection, base_dir: Path) -> None:
     md_lines = [
         "# Mapa & Rastreio de Alterações (Retenção: 90 Dias)",
         "",
-        f"Atualizado em: `{utc_now().isoformat()}`",
+        f"Atualizado em: `{utc_now().astimezone(TZ_BRT).strftime('%d/%m/%Y %H:%M BRT')}`",
         "",
         "| ID | Status | Risco | Título | Retenção até |",
         "|---|---|---|---|---|",
@@ -295,7 +297,7 @@ def seal_change(
 
     if publish_wall:
         entry = (
-            f"## {now.strftime('%Y-%m-%d %H:%M')} UTC - [{chg_id}] {row['title']}\n"
+            f"## {now.astimezone(TZ_BRT).strftime('%d/%m/%Y %H:%M BRT')} - [{chg_id}] {row['title']}\n"
             f"Status: `ACTIVE` | Risco: `{row['risk']}` | Retenção: 90 dias (até `{row['expires_at'][:10]}`)\n"
             f"Resumo: {summary}\n"
             f"Arquivos: {', '.join(paths)}\n"
@@ -350,7 +352,7 @@ def rollback_change(
 
     if publish_wall:
         entry = (
-            f"## {now.strftime('%Y-%m-%d %H:%M')} UTC - [ROLLBACK {chg_id}] {row['title']}\n"
+            f"## {now.astimezone(TZ_BRT).strftime('%d/%m/%Y %H:%M BRT')} - [ROLLBACK {chg_id}] {row['title']}\n"
             f"Motivo: {reason} | Integridade SHA-256: {'OK' if not mismatches else mismatches}"
         )
         prepend_wall_entry(wall_path, entry)

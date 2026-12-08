@@ -44,7 +44,12 @@ class LabGuardTests(unittest.TestCase):
 
         sealed = seal_change(chg_id, "Atualizado para 9090", base_dir=self.base, wall_path=self.wall)
         self.assertEqual(sealed["status"], "ACTIVE")
-        self.assertIn(chg_id, self.wall.read_text(encoding="utf-8"))
+        wall_after_seal = self.wall.read_text(encoding="utf-8")
+        self.assertIn(chg_id, wall_after_seal)
+        self.assertIn(" BRT - [", wall_after_seal)
+
+        change_map_md = (self.base / "change-map.md").read_text(encoding="utf-8")
+        self.assertIn(" BRT`", change_map_md)
 
         change_map = json.loads((self.base / "change-map.json").read_text(encoding="utf-8"))
         self.assertEqual(change_map["retention_days"], 90)
@@ -53,6 +58,7 @@ class LabGuardTests(unittest.TestCase):
         rb = rollback_change(chg_id, reason="teste", base_dir=self.base, wall_path=self.wall)
         self.assertEqual(rb["status"], "ROLLED_BACK")
         self.assertEqual(rb["mismatches"], [])
+        self.assertIn(" BRT - [ROLLBACK ", self.wall.read_text(encoding="utf-8"))
         self.assertEqual(self.target.read_text(encoding="utf-8"), "PORT=8080\n")
         self.assertFalse(self.new_file.exists())
 
